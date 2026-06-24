@@ -5,8 +5,8 @@ document.addEventListener('DOMContentLoaded', () => {
     
     let qualifiedData = null;
 
-    // TODO: Paste your Google Apps Script Web App URL here
-    const GOOGLE_SCRIPT_URL = "YOUR_GOOGLE_APPS_SCRIPT_URL_HERE";
+    // Google Apps Script Web App URL for storing leads
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzONQYjxoWnbg6IUZwIPtf_hjHuHcq9m6KKxF9Xa6-6UTdakQaBBskCwwVBQiorhsQN4g/exec";
 
     // Fetch the JSON data
     async function loadData() {
