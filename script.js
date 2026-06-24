@@ -5,6 +5,9 @@ document.addEventListener('DOMContentLoaded', () => {
     
     let qualifiedData = null;
 
+    // TODO: Paste your Google Apps Script Web App URL here
+    const GOOGLE_SCRIPT_URL = "YOUR_GOOGLE_APPS_SCRIPT_URL_HERE";
+
     // Fetch the JSON data
     async function loadData() {
         try {
@@ -20,7 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Load data in background
     loadData();
 
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
         e.preventDefault();
         
         if (!qualifiedData) {
@@ -29,6 +32,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const name = document.getElementById('name').value.trim();
+        const mobile = document.getElementById('mobile').value.trim();
         const roll = document.getElementById('roll').value.trim();
         
         // Show loading state
@@ -36,24 +40,41 @@ document.addEventListener('DOMContentLoaded', () => {
         submitBtn.disabled = true;
         resultOutput.className = 'result-box hidden';
 
+        // Check if qualified
+        const isQualified = qualifiedData.hasOwnProperty(roll);
+        const resultStatus = isQualified ? "Qualified" : "Not Qualified";
+
+        // Try to save lead to Google Sheets asynchronously without blocking the UI
+        if (GOOGLE_SCRIPT_URL !== "YOUR_GOOGLE_APPS_SCRIPT_URL_HERE") {
+            try {
+                const formData = new FormData();
+                formData.append('Name', name);
+                formData.append('Mobile', mobile);
+                formData.append('Roll', roll);
+                formData.append('Result', resultStatus);
+                formData.append('Timestamp', new Date().toISOString());
+
+                fetch(GOOGLE_SCRIPT_URL, {
+                    method: 'POST',
+                    body: formData,
+                    mode: 'no-cors' // Google Script responses can be opaque when not setting up CORS fully
+                }).catch(err => console.error('Error saving lead:', err));
+            } catch (error) {
+                console.error('Error capturing lead:', error);
+            }
+        }
+
         // Simulate a slight delay for better UX
         setTimeout(() => {
-            checkResult(name, roll);
+            if (isQualified) {
+                showSuccess(name, roll);
+            } else {
+                showFailure(name, roll);
+            }
             submitBtn.innerHTML = 'Check Result';
             submitBtn.disabled = false;
         }, 800);
     });
-
-    function checkResult(name, roll) {
-        if (qualifiedData.hasOwnProperty(roll)) {
-            // Verify name loosely if desired, but user said "by matching roll numbers"
-            // We will just confirm qualification based on roll number
-            const matchedName = qualifiedData[roll];
-            showSuccess(name, roll);
-        } else {
-            showFailure(name, roll);
-        }
-    }
 
     function showSuccess(name, roll) {
         resultOutput.className = 'result-box success';
